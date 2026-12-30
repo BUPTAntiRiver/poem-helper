@@ -1,0 +1,41 @@
+name: 报告问题
+description: 报告界面、校验结果或数据问题
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你帮助拾韵变得更准确。若是格律或韵部问题，请尽量附上韵书、词谱或其他可核查出处。
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题是什么
+      description: 请描述你看到的实际结果，以及你期待的结果。
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 选择……
+        2. 韵书选择……
+        3. 在第……格输入……
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器与设备
+      placeholder: 例如：Chrome 131 / macOS；或 iPhone Safari
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: 依据或补充材料
+      description: 数据问题请填写韵书、词谱出处或链接；界面问题可附截图。

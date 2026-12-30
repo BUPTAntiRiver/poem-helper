@@ -1,0 +1,39 @@
+name: 功能建议
+description: 建议新功能、诗体、词牌或韵书
+title: "[建议] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: 使用场景
+      description: 这个建议会帮助你完成什么创作或检查任务？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的做法
+      description: 可以描述期待的选择项、字格或校验结果。
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及部分
+      options:
+        - 字格与编辑体验
+        - 平仄校验
+        - 用韵与韵书
+        - 新诗体或词牌
+        - 导入、导出或保存
+        - 文档与开源协作
+    validations:
+      required: true
+
+  - type: textarea
+    id: sources
+    attributes:
+      label: 数据或规范依据
+      description: 若建议新增格律数据，请列出可公开核查的来源与许可证。
