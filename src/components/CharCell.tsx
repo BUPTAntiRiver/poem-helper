@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { getInsertedHanCharacters } from '../lib/charInput';
 import { getTones } from '../lib/rhymes';
 import type { LayoutSlot, Reading, SlotStatus } from '../lib/types';
 
@@ -10,23 +11,14 @@ interface CharCellProps {
   selected: boolean;
   registerInput: (element: HTMLInputElement | null) => void;
   onCommit: (char: string) => void;
+  onInsertText: (text: string) => void;
   onFocus: () => void;
   onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void;
   onPasteText: (text: string) => void;
 }
 
-const HAN_PATTERN = /\p{Script=Han}/u;
-
-function extractHan(value: string): string {
-  let result = '';
-  for (const char of Array.from(value)) {
-    if (HAN_PATTERN.test(char)) result = char;
-  }
-  return result;
-}
-
 export const CharCell = forwardRef<HTMLInputElement, CharCellProps>(function CharCell(
-  { slot, value, status, readings, selected, registerInput, onCommit, onFocus, onKeyDown, onPasteText },
+  { slot, value, status, readings, selected, registerInput, onCommit, onInsertText, onFocus, onKeyDown, onPasteText },
   forwardedRef,
 ) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -69,11 +61,16 @@ export const CharCell = forwardRef<HTMLInputElement, CharCellProps>(function Cha
       });
       return;
     }
-    const char = extractHan(raw);
-    if (char) {
-      onCommit(char);
+    const chars = getInsertedHanCharacters(raw, latestValue.current);
+    if (chars.length === 1) {
+      onCommit(chars[0]);
       requestAnimationFrame(() => {
-        if (input && !composingRef.current) input.value = char;
+        if (input && !composingRef.current) input.value = chars[0];
+      });
+    } else if (chars.length > 1) {
+      onInsertText(chars.join(''));
+      requestAnimationFrame(() => {
+        if (input && !composingRef.current) input.value = chars[0];
       });
     } else if (input) {
       input.value = latestValue.current;

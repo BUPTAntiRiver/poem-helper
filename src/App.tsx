@@ -154,7 +154,7 @@ export default function App() {
     showToast('已填入《登鹳雀楼》，可逐格查看平仄与韵部。');
   };
 
-  const importPoem = (text: string, startIndex: number): number => {
+  const importPoem = (text: string, startIndex: number, replaceAll = false): number => {
     const tokens = Array.from(text);
     const hanTokens = tokens.filter((char) => /\p{Script=Han}/u.test(char));
     if (hanTokens.length === 0) {
@@ -173,8 +173,8 @@ export default function App() {
     });
 
     setDraft((previous) => {
-      const chars = startIndex === 0 ? Array.from({ length: layout.totalChars }, () => '') : [...previous.chars];
-      const punctuation = startIndex === 0
+      const chars = replaceAll ? Array.from({ length: layout.totalChars }, () => '') : [...previous.chars];
+      const punctuation = replaceAll
         ? segments.map((segment) => segment.defaultPunctuation)
         : [...previous.punctuation];
       let position = startIndex;
@@ -341,7 +341,7 @@ export default function App() {
             <div className="paper-footnotes">
               {layout.notes.map((note) => <p key={note}><span>按</span>{note}</p>)}
               <p><span>音</span>多音字列出韵书全部读法，只要有一种符合谱式便不误报；具体语境仍请作者裁定。</p>
-              <p><span>读</span>输入后自动跳格；方向键移动时光标落在字末，直接输入可替换、退格可清空。标点可点击修改，不计入格律。</p>
+              <p><span>读</span>输入后自动跳格，一次输入多个字会从当前格依次顺延；方向键移动时光标落在字末，直接输入可替换、退格可清空。标点可点击修改，不计入格律。</p>
             </div>
           </article>
 
@@ -369,7 +369,7 @@ export default function App() {
         totalChars={layout.totalChars}
         onClose={closeImportDialog}
         onImport={(text) => {
-          importPoem(text, 0);
+          importPoem(text, 0, true);
           setImportOpen(false);
         }}
       />

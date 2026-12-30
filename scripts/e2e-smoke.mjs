@@ -107,7 +107,20 @@ await page.getByRole('tab', { name: '诗', exact: true }).click();
 assert((await page.locator('input.char-input').count()) === 20, '切回诗体应恢复五言绝句');
 assert((await page.locator('select[aria-label="选择韵书"]').inputValue()) === 'pingshui', '切回诗体应推荐平水韵');
 await page.getByRole('button', { name: '清空', exact: true }).click();
+
+// 一格一次输入多个字时，从当前格起依次顺延，不覆盖顺延范围之外的内容。
 const firstCell = page.locator('input.char-input').nth(0);
+await firstCell.click();
+await page.keyboard.insertText('白日依山尽');
+assert((await page.locator('input.char-input').evaluateAll((inputs) => inputs.slice(0, 5).map((input) => input.value).join(''))) === '白日依山尽', '一格输入多字应从当前格依次顺延');
+assert((await page.locator('input.char-input').nth(5).evaluate((element) => element === document.activeElement)), '多字顺延后光标应落在下一个空格');
+await firstCell.click();
+assert(await firstCell.evaluate((element) => element.selectionStart === 1), '重新进入已有字格时光标应位于字末');
+await page.keyboard.insertText('天地');
+assert((await page.locator('input.char-input').evaluateAll((inputs) => inputs.slice(0, 5).map((input) => input.value).join(''))) === '天地依山尽', '已有字格多字输入应替换当前格并保留后续字格');
+assert((await page.locator('input.char-input').nth(2).evaluate((element) => element === document.activeElement)), '已有字格多字顺延后应聚焦下一个未改动字格');
+
+await page.getByRole('button', { name: '清空', exact: true }).click();
 await firstCell.click();
 await firstCell.pressSequentially('白');
 assert((await page.locator('input.char-input').nth(1).evaluate((element) => element === document.activeElement)), '填入一字后应自动跳到下一格');

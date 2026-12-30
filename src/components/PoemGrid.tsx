@@ -150,6 +150,7 @@ export function PoemGrid({
                               inputs.current[slotIndex] = element;
                             }}
                             onCommit={(nextChar) => handleCommit(slotIndex, nextChar)}
+                            onInsertText={(text) => handlePaste(slotIndex, text)}
                             onFocus={() => onSelect(slotIndex)}
                             onKeyDown={(event) => handleKeyDown(slotIndex, event)}
                             onPasteText={(text) => handlePaste(slotIndex, text)}
