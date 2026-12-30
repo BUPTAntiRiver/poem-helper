@@ -25,8 +25,8 @@ describe('内置模板与数据', () => {
     }
   });
 
-  it('十四个词牌的字数、分阕与韵脚均来自词谱且结构有效', () => {
-    expect(CIPAI).toHaveLength(14);
+  it('十五个词牌的字数、分阕与韵脚均来自词谱且结构有效', () => {
+    expect(CIPAI).toHaveLength(15);
     for (const cipai of CIPAI) {
       const layout = buildLayout({ genre: 'ci', cipai: cipai.id }, 'standard');
       expect(layout.slots.length).toBeGreaterThan(20);
@@ -36,6 +36,17 @@ describe('内置模板与数据', () => {
         if (slot.rhymeFoot) expect(['平', '仄']).toContain(slot.expected);
       }
     }
+  });
+
+  it('苏幕遮收录范仲淹正体：双调六十二字，两阕各七句四仄韵', () => {
+    const layout = buildLayout({ genre: 'ci', cipai: '苏幕遮' }, 'standard');
+    expect(layout.totalChars).toBe(62);
+    expect(layout.stanzas.map((stanza) => stanza.map((segment) => segment.tones.length))).toEqual([
+      [3, 3, 4, 5, 7, 4, 5],
+      [3, 3, 4, 5, 7, 4, 5],
+    ]);
+    expect(layout.rhymeFeet).toHaveLength(8);
+    expect(layout.rhymeFeet.every((index) => layout.slots[index].expected === '仄')).toBe(true);
   });
 
   it('通行模式保留防孤平、三平尾、三仄尾的关键约束', () => {

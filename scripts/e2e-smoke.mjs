@@ -83,6 +83,12 @@ await page.getByRole('tab', { name: '词', exact: true }).click();
 assert((await page.locator('input.char-input').count()) === 42, '浣溪沙应铺开 42 个字格');
 assert((await page.locator('select[aria-label="选择韵书"]').inputValue()) === 'cilin', '切到词体应推荐词林正韵');
 
+// 苏幕遮使用范仲淹正体，双调六十二字。
+await page.locator('select[aria-label="选择词牌"]').selectOption('苏幕遮');
+assert((await page.locator('input.char-input').count()) === 62, '苏幕遮应铺开 62 个字格');
+assert((await page.locator('.paper-topline').textContent())?.includes('双调六十二字'), '苏幕遮应显示正体字数说明');
+await page.screenshot({ path: `${outputDir}/desktop-sumuzhe.png`, fullPage: true });
+
 // 切换清平乐，再用导入窗口铺入整首例词。
 await page.locator('select[aria-label="选择词牌"]').selectOption('清平乐');
 assert((await page.locator('input.char-input').count()) === 46, '清平乐应铺开 46 个字格');

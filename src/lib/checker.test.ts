@@ -66,6 +66,22 @@ describe('近体诗校验', () => {
 });
 
 describe('词的押韵与换韵', () => {
+  it('接受范仲淹《苏幕遮·怀旧》的平仄与词林正韵', () => {
+    const selection: Selection = { genre: 'ci', cipai: '苏幕遮' };
+    const layout = buildLayout(selection, 'standard');
+    const chars = Array.from('碧云天黄叶地秋色连波波上寒烟翠山映斜阳天接水芳草无情更在斜阳外黯乡魂追旅思夜夜除非好梦留人睡明月楼高休独倚酒入愁肠化作相思泪');
+    const draft: Draft = {
+      title: '',
+      chars,
+      punctuation: layout.stanzas.flat().map((segment) => segment.defaultPunctuation),
+    };
+    const result = analyzePoem(draft, layout, 'cilin');
+    expect(result.complete).toBe(true);
+    expect(result.issues).toEqual([]);
+    expect(result.verdict).toBe('passed');
+    expect(result.rhymeFeet.every((foot) => foot.groupLabels.includes('第三部'))).toBe(true);
+  });
+
   it('清平乐上阕仄韵、下阕平韵分别成组，不把换韵误判为出韵', () => {
     const selection: Selection = { genre: 'ci', cipai: '清平乐' };
     const layout = buildLayout(selection, 'standard');
